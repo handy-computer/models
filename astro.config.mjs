@@ -1,5 +1,9 @@
 // @ts-check
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
+
+// Recommendation thresholds for src/lib/thresholds.ts, inlined so client scripts don't bundle the catalog.
+const { methodology } = JSON.parse(readFileSync(new URL('./packages/models/catalog.json', import.meta.url), 'utf8'));
 
 // Every page is pre-rendered at build time from wer.db (see src/lib/db.ts)
 // and deployed as Cloudflare Workers static assets (wrangler.jsonc).
@@ -17,4 +21,7 @@ export default defineConfig({
   // ported from hand-written HTML/DOM code that relies on HTML whitespace
   // rules (e.g. "<strong>license: </strong> apache-2.0").
   compressHTML: true,
+  vite: {
+    define: { __MODELS_METHODOLOGY__: JSON.stringify(methodology) },
+  },
 });
