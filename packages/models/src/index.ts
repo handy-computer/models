@@ -28,6 +28,8 @@ export {
 export {
   accuracyGrade,
   BENCHMARK_DICTATION_SECONDS,
+  bestScore,
+  type BestScoreInput,
   frontierModelIds,
   SPEED_METER_STEPS,
   speedMeterLevel,

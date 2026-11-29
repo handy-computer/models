@@ -59,10 +59,9 @@ export type CatalogModel = {
  * usable manual model beats an automatic model over the error floor. Quality
  * is a hard constraint whenever any model stays under
  * `maxLanguageErrorPercent` on every chosen language. The overall pick has
- * the lowest error plus wait penalty, where the first `freeWaitSeconds` cost
- * nothing and each second beyond costs `waitWeight` points; its
- * `overallMaxWaitSeconds` limit relaxes before quality does. The fast pick is
- * judged on the benchmark CPU: the most accurate usable model within
+ * the lowest bestScore; its `overallMaxWaitSeconds` limit relaxes before
+ * quality does. The fast pick is judged on the benchmark CPU: the most
+ * accurate usable model within
  * `fastCpuMaxWaitSeconds`, else the quickest usable model. The most accurate
  * pick has the lowest error among usable models within
  * `accurateMaxWaitSeconds`, else the most accurate usable model. When no
@@ -76,8 +75,16 @@ export type CatalogModel = {
  */
 export type Methodology = {
   readonly dictationSeconds: number;
-  readonly freeWaitSeconds: number;
-  readonly waitWeight: number;
+  /** A model three times as fast may make this share more errors (0.2 = 20%). */
+  readonly speedTradeErrorShare: number;
+  /** Added to every error before comparing, in percentage points. */
+  readonly errorOffsetPercent: number;
+  /** Waits up to this many seconds all count as the same. */
+  readonly instantWaitSeconds: number;
+  /** Weight of the worst chosen language against the geometric mean (0 to 1). */
+  readonly worstLanguageWeight: number;
+  /** Share taken off a streaming model's error (0.05 = 5%). */
+  readonly streamingErrorDiscount: number;
   readonly overallMaxWaitSeconds: number;
   readonly maxLanguageErrorPercent: number;
   readonly noteMinErrorPercent: number;

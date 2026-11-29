@@ -1,7 +1,5 @@
-// The recommendation method, moved from Pi Voice (src/recommendations.ts at
-// earendil-works/pi-voice@b5b61b1) with its behaviour unchanged. The only
-// difference is that the benchmark data arrives as an argument instead of a
-// module-level import, so callers can bind any catalog (see createCatalog).
+// The recommendation method, moved from Pi Voice (earendil-works/pi-voice@b5b61b1)
+// and bound to a catalog by createCatalog. Best has since changed (bestScore).
 
 import { displayLanguage, modelMatchesLanguage, rankCatalogModels } from "./catalog.ts";
 import { type DetectorCodes, undetectablePreferences } from "./language-detection.ts";
@@ -134,8 +132,34 @@ type ScoredModel = {
   cpuWaitSeconds: number | undefined;
   /** Needs the language set by hand for this set of languages. */
   manual: boolean;
+  /** The Best pick's score (see bestScore): lower is better. */
   score: number;
 };
+
+/** What bestScore reads about a model for the chosen languages. */
+export type BestScoreInput = {
+  /** Geometric mean of the per-language error, in percent. */
+  readonly error: number;
+  /** The highest error on any chosen language, in percent. */
+  readonly worstError: number;
+  /** Seconds after the dictation on the benchmark GPU. */
+  readonly waitSeconds: number;
+  /** Whether the model transcribes while the user speaks. */
+  readonly streaming: boolean;
+};
+
+/** The Best pick's score, lowest wins: a model three times as fast may make
+ *  `speedTradeErrorShare` more errors (README: How the picks are made). */
+export function bestScore(methodology: Methodology, model: BestScoreInput): number {
+  const weight = methodology.worstLanguageWeight;
+  const blended = (1 - weight) * model.error + weight * model.worstError;
+  const accuracy = model.streaming ? blended * (1 - methodology.streamingErrorDiscount) : blended;
+  const beta = Math.log(1 / (1 - methodology.speedTradeErrorShare)) / Math.log(3);
+  return (
+    Math.log(accuracy + methodology.errorOffsetPercent) +
+    beta * Math.log(Math.max(model.waitSeconds, methodology.instantWaitSeconds))
+  );
+}
 
 function scoreModels(
   context: RecommendationContext,
@@ -173,7 +197,12 @@ function scoreModels(
       cpuWaitSeconds: cpuXrt ? method.dictationSeconds / cpuXrt : undefined,
       manual: wanted.length > 1 &&
         undetectablePreferences(context.detectorCodes, model, languages).length > 0,
-      score: error + method.waitWeight * Math.max(0, waitSeconds - method.freeWaitSeconds),
+      score: bestScore(method, {
+        error,
+        worstError,
+        waitSeconds,
+        streaming: model.capabilities.streaming,
+      }),
     });
   }
   return scored;
@@ -296,14 +325,19 @@ export function recommendModels(
       ? withinFloor
       : scored;
 
+  // Past the overall budget, the score decides within the Accurate budget,
+  // then the quickest wins (a proportional score understates long waits).
+  const byScore = (candidate: ScoredModel) => candidate.score;
   const withinOverallBudget = pool.filter(
     (candidate) => candidate.waitSeconds <= method.overallMaxWaitSeconds,
   );
+  const withinAccurateBudget = pool.filter(
+    (candidate) => candidate.waitSeconds <= method.accurateMaxWaitSeconds,
+  );
   const overall = hasUsableModel
-    ? lowest(
-        withinOverallBudget.length ? withinOverallBudget : pool,
-        (candidate) => candidate.score,
-      )!
+    ? lowest(withinOverallBudget, byScore) ??
+      lowest(withinAccurateBudget, byScore) ??
+      lowest(pool, (candidate) => candidate.waitSeconds + candidate.error / 1000)!
     : lowest(pool, (candidate) => candidate.worstError + candidate.error / 1000)!;
 
   // Fast means the best quality inside the CPU target. If every usable model

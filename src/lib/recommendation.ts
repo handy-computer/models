@@ -12,8 +12,12 @@ export const RECOMMENDATION = {
   gpuRigId: 'r-gpu',
   cpuRigId: 'r-cpu',
   dictationS: 30,
-  freeWaitS: 3,
-  waitWeight: 0.5,
+  // Best's trade-off, as in packages/models (bestScore).
+  speedTradeErrorShare: 0.2,
+  errorOffsetPercent: 3,
+  instantWaitS: 1.5,
+  worstLanguageWeight: 0.5,
+  streamingErrorDiscount: 0.05,
   maxError: 20,
   experimentalMaxError: 30,
   overallMaxWaitS: 5,
@@ -42,7 +46,7 @@ export interface RecommendedModel {
   gpuWait: number;
   cpuXrt: number | null;
   cpuWait: number | null;
-  /** Error plus the accelerated wait penalty. */
+  /** The overall pick's score (bestScore in packages/models); lower is better. */
   score: number;
   cells: Cell[];
 }
@@ -74,6 +78,14 @@ function waitFor(d: Derived, model: string, rigId: string): { xrt: number | null
   return xrt == null || xrt <= 0
     ? { xrt: null, wait: null }
     : { xrt, wait: RECOMMENDATION.dictationS / xrt };
+}
+
+function bestScore(err: number, worstErr: number, gpuWait: number, streaming: boolean): number {
+  const r = RECOMMENDATION;
+  const blended = (1 - r.worstLanguageWeight) * err + r.worstLanguageWeight * worstErr;
+  const accuracy = streaming ? blended * (1 - r.streamingErrorDiscount) : blended;
+  const beta = Math.log(1 / (1 - r.speedTradeErrorShare)) / Math.log(3);
+  return Math.log(accuracy + r.errorOffsetPercent) + beta * Math.log(Math.max(gpuWait, r.instantWaitS));
 }
 
 function first(
@@ -126,10 +138,7 @@ export function recommendModels(d: Derived, languages: string[]): Picks {
       gpuWait,
       cpuXrt: cpu.xrt,
       cpuWait: cpu.wait,
-      score:
-        err +
-        RECOMMENDATION.waitWeight *
-          Math.max(0, gpuWait - RECOMMENDATION.freeWaitS),
+      score: bestScore(err, worstErr, gpuWait, d.model(model).streaming === true),
       cells: complete,
     });
   }
@@ -189,10 +198,11 @@ export function recommendModels(d: Derived, languages: string[]): Picks {
   const overallOnTarget = pool.filter(
     candidate => candidate.gpuWait <= RECOMMENDATION.overallMaxWaitS,
   );
-  const overall = first(
-    overallOnTarget.length ? overallOnTarget : pool,
-    candidate => candidate.score,
-  );
+  // Past the overall budget, the score decides within the accurate budget, then the quickest wins.
+  const overall =
+    first(overallOnTarget, candidate => candidate.score) ??
+    first(pool.filter(candidate => candidate.gpuWait <= RECOMMENDATION.accurateMaxWaitS), candidate => candidate.score) ??
+    first(pool, candidate => candidate.gpuWait + candidate.err / 1000);
 
   const withCpuSpeed = pool.filter(
     (candidate): candidate is RecommendedModel & { cpuWait: number } =>
