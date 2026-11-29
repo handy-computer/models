@@ -9,7 +9,7 @@ import type { PerfMap } from '../lib/types';
 import { RIGS, rigById, SCATTER_Y_CAP } from '../lib/config';
 import { perfLookup } from '../lib/derive';
 import { paretoFrontier } from '../lib/frontier';
-import { RECOMMENDATION } from '../lib/recommendation';
+import { RECOMMENDATION } from '../lib/thresholds';
 import { fmtErr, fmtX } from '../lib/format';
 import { el, svgEl } from './dom';
 import { attachTip, tipShow, type TipRows } from './tooltip';

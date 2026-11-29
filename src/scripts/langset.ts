@@ -103,7 +103,7 @@ export function initLangSet(): void {
     /* tagged models that cannot switch languages on their own get a visible caveat, not just the "!" */
     const caveats = picks.manualSwitch
       ? [...new Set([picks.overall, picks.accurate, picks.fast]
-        .filter(p => p && d.model(p.model).lang_detect !== true).map(p => p!.model))]
+        .filter(p => p?.manual).map(p => p!.model))]
         .map(m => el('p', { class: 'hint' }, el('span', { class: 'warn-icon', text: '!' }), ' ',
           `${pickTagsFor(picks, m).map(t => t.label).join(' and ')} ${m} can't switch languages on its own, so you'd set the language in Handy by hand each time you switch.`))
       : [];

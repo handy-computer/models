@@ -10,7 +10,7 @@
 
 import type { Metric } from './types';
 import type { Derived } from './derive';
-import { RECOMMENDATION } from './recommendation';
+import { RECOMMENDATION } from './thresholds';
 
 export const BASE_QUANT = 'Q8_0';
 

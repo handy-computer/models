@@ -58,7 +58,7 @@ const tipFor = (column: Column, pick: RecommendedModel, pair: boolean) => {
 };
 ---
 <Layout view="recommendations" title={pageTitle('recommendations')}
-  description="Speech-to-text model recommendations for English-language pairs, using the same quality-first policy as pi-transcribe.">
+  description="Speech-to-text model recommendations for English-language pairs, as Handy and Pi Voice make them (@handy-computer/models).">
   <h2 class="view-title">recommended models with English</h2>
   <p class="view-sub">English first, then {pairs.length} English-language pairs sorted by the overall pick’s accuracy/speed score, best first. Each cell shows the pick’s error on its worst language; hover for the combined error, wait and score. {experimentalCount} rows are experimental.</p>
 
