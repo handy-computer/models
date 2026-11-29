@@ -1,7 +1,6 @@
 // Proves the method moved from Pi Voice unchanged: this package's code, fed
-// Pi Voice's own data, makes exactly the picks Pi Voice's code makes. The Best
-// pick has changed since the move (see bestScore), so it is left out: status,
-// Fast and Accurate must still match exactly.
+// Pi Voice's own data, makes exactly the picks Pi Voice's code makes (except
+// Best, which has changed since).
 
 import assert from "node:assert/strict";
 import { test } from "node:test";

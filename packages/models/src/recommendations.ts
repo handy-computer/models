@@ -1,8 +1,5 @@
-// The recommendation method, moved from Pi Voice (src/recommendations.ts at
-// earendil-works/pi-voice@b5b61b1). The benchmark data arrives as an argument
-// instead of a module-level import, so callers can bind any catalog (see
-// createCatalog). Since the move, the Best pick trades accuracy against wait
-// in relative terms (see bestScore); Fast and Accurate are unchanged.
+// The recommendation method, moved from Pi Voice (earendil-works/pi-voice@b5b61b1)
+// and bound to a catalog by createCatalog. Best has since changed (bestScore).
 
 import { displayLanguage, modelMatchesLanguage, rankCatalogModels } from "./catalog.ts";
 import { type DetectorCodes, undetectablePreferences } from "./language-detection.ts";
@@ -151,21 +148,8 @@ export type BestScoreInput = {
   readonly streaming: boolean;
 };
 
-/**
- * The Best pick's score; the lowest wins. Accuracy and wait are compared in
- * proportion, not in points or seconds:
- *
- *   accuracy = (1 - worstLanguageWeight) * error + worstLanguageWeight * worstError,
- *              less streamingErrorDiscount for streaming models
- *   score    = ln(accuracy + errorOffsetPercent)
- *            + beta * ln(max(waitSeconds, instantWaitSeconds))
- *   beta     = ln(1 / (1 - speedTradeErrorShare)) / ln(3)
- *
- * so a model three times as fast may make up to `speedTradeErrorShare` more
- * errors (offset included) and still score better. The offset makes a gap
- * between two low error rates count for less than the same ratio between
- * high ones; waits under `instantWaitSeconds` all count as instant.
- */
+/** The Best pick's score, lowest wins: a model three times as fast may make
+ *  `speedTradeErrorShare` more errors (README: How the picks are made). */
 export function bestScore(methodology: Methodology, model: BestScoreInput): number {
   const weight = methodology.worstLanguageWeight;
   const blended = (1 - weight) * model.error + weight * model.worstError;
@@ -341,10 +325,8 @@ export function recommendModels(
       ? withinFloor
       : scored;
 
-  // Best weighs accuracy against wait within the overall budget. When no
-  // usable model fits it, the same score decides among those within the
-  // Accurate budget, and past that the quickest usable model wins: beyond the
-  // budget every extra second hurts, which a proportional score understates.
+  // Past the overall budget, the score decides within the Accurate budget,
+  // then the quickest wins (a proportional score understates long waits).
   const byScore = (candidate: ScoredModel) => candidate.score;
   const withinOverallBudget = pool.filter(
     (candidate) => candidate.waitSeconds <= method.overallMaxWaitSeconds,

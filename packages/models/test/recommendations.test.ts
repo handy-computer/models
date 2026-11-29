@@ -49,8 +49,7 @@ test("Best trades accuracy against wait in proportion", () => {
     bestScore(method, { error, worstError: extra.worstError ?? error, waitSeconds, streaming: extra.streaming ?? false });
   const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-12, `${a} vs ${b}`);
 
-  // Three times as fast with exactly speedTradeErrorShare more errors (offset
-  // included) scores the same; a little fewer errors wins.
+  // 3x as fast with exactly speedTradeErrorShare more errors (offset included) ties.
   const slow = { error: 4, wait: 4.5 };
   const allowed = (slow.error + offset) / (1 - method.speedTradeErrorShare) - offset;
   close(score(allowed, slow.wait / 3), score(slow.error, slow.wait));
