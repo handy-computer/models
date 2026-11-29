@@ -5,6 +5,7 @@ import { test } from "node:test";
 import {
   accuracyGrade,
   benchmarkModels,
+  bestScore,
   catalog,
   compareEngineVersions,
   CURATED_MODELS,
@@ -37,6 +38,60 @@ test("every role is assigned and usable models never mix with fallback alternati
       } else {
         assert.equal(picks.length, 1, "fallbacks carry all roles");
       }
+    }
+  }
+});
+
+test("Best trades accuracy against wait in proportion", () => {
+  const method = catalog.methodology;
+  const offset = method.errorOffsetPercent;
+  const score = (error: number, waitSeconds: number, extra: { worstError?: number; streaming?: boolean } = {}) =>
+    bestScore(method, { error, worstError: extra.worstError ?? error, waitSeconds, streaming: extra.streaming ?? false });
+  const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-12, `${a} vs ${b}`);
+
+  // Three times as fast with exactly speedTradeErrorShare more errors (offset
+  // included) scores the same; a little fewer errors wins.
+  const slow = { error: 4, wait: 4.5 };
+  const allowed = (slow.error + offset) / (1 - method.speedTradeErrorShare) - offset;
+  close(score(allowed, slow.wait / 3), score(slow.error, slow.wait));
+  assert.ok(score(allowed - 0.01, slow.wait / 3) < score(slow.error, slow.wait));
+  // The trade is proportional: the same ratio of waits is worth the same anywhere.
+  close(score(5, 2) - score(5, 4), score(5, 2.5) - score(5, 5));
+  // Waits under instantWaitSeconds all count as instant.
+  close(score(5, method.instantWaitSeconds / 2), score(5, method.instantWaitSeconds));
+  assert.ok(score(5, method.instantWaitSeconds) < score(5, method.instantWaitSeconds + 0.1));
+  // A gap between low error rates counts for less than the same ratio between high ones.
+  assert.ok(score(4, 2) - score(3, 2) < score(16, 2) - score(12, 2));
+  // The worst chosen language weighs in, and streaming takes a small discount.
+  assert.ok(score(6, 2, { worstError: 12 }) > score(6, 2, { worstError: 7 }));
+  close(score(6, 2, { worstError: 12 }), score((1 - method.worstLanguageWeight) * 6 + method.worstLanguageWeight * 12, 2));
+  close(score(6, 2, { streaming: true }), score(6 * (1 - method.streamingErrorDiscount), 2));
+});
+
+test("Best is the lowest score among usable models within the overall wait budget", () => {
+  const method = catalog.methodology;
+  for (const language of languages) {
+    for (const wanted of [[language], ["en", language]]) {
+      const picks = recommendModels(CURATED_MODELS, wanted);
+      const best = picks.find((pick) => pick.roles.includes("best"))!;
+      if (best.status !== "eligible") continue;
+      const usable = [...benchmarkModels(CURATED_MODELS, wanted)]
+        .filter(([, benchmark]) => benchmark.usable)
+        .filter(([, benchmark]) => !benchmark.manual || [...benchmarkModels(CURATED_MODELS, wanted).values()].every((other) => !other.usable || other.manual));
+      const scoreOf = ([id, benchmark]: (typeof usable)[number]) => {
+        const model = CURATED_MODELS.find((candidate) => candidate.id === id)!;
+        const worstError = Math.max(...wanted.map((code) => catalog.data.results[id]!.accuracy[languageIdentity(code)]!.error));
+        return bestScore(method, { error: benchmark.error, worstError, waitSeconds: benchmark.waitSeconds, streaming: model.capabilities.streaming });
+      };
+      const inBudget = usable.filter(([, benchmark]) => benchmark.waitSeconds <= method.overallMaxWaitSeconds);
+      const label = wanted.join("+");
+      if (inBudget.length === 0) {
+        assert.ok(best.waitSeconds! > method.overallMaxWaitSeconds, label);
+        continue;
+      }
+      assert.ok(best.waitSeconds! <= method.overallMaxWaitSeconds, label);
+      const bestScoreValue = scoreOf(inBudget.find(([id]) => id === best.model.id)!);
+      for (const other of inBudget) assert.ok(bestScoreValue <= scoreOf(other) + 1e-12, `${label}: ${other[0]} scores lower than ${best.model.id}`);
     }
   }
 });

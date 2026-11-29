@@ -1,9 +1,11 @@
 // Proves the method moved from Pi Voice unchanged: this package's code, fed
-// Pi Voice's own data, makes exactly the picks Pi Voice's code makes.
+// Pi Voice's own data, makes exactly the picks Pi Voice's code makes. The Best
+// pick has changed since the move (see bestScore), so it is left out: status,
+// Fast and Accurate must still match exactly.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createCatalog, languageIdentity, type CatalogData, type CatalogModel } from "../src/index.ts";
+import { catalog, createCatalog, languageIdentity, type CatalogData, type CatalogModel } from "../src/index.ts";
 import { pickSnapshot } from "../scripts/picks.ts";
 import piVoiceData from "./fixtures/pi-voice-data.json" with { type: "json" };
 import piVoicePicks from "./fixtures/pi-voice-picks.json" with { type: "json" };
@@ -27,7 +29,8 @@ function piVoiceCatalog(): CatalogData {
   return {
     schema: 2,
     transcribeCpp: "0.4.0",
-    methodology: piVoiceData.methodology,
+    // Pi Voice's thresholds, plus the Best pick's newer settings.
+    methodology: { ...catalog.methodology, ...withoutBestPenalty(piVoiceData.methodology) },
     benchmarks: {},
     languageDetector: detector.id,
     models: [
@@ -38,7 +41,18 @@ function piVoiceCatalog(): CatalogData {
   };
 }
 
-test("the package's code on Pi Voice's data reproduces every Pi Voice pick", () => {
+function withoutBestPenalty({ freeWaitSeconds: _free, waitWeight: _weight, ...rest }: typeof piVoiceData.methodology) {
+  return rest;
+}
+
+/** "status best fast accurate" without the Best pick. */
+const withoutBest = (picks: Record<string, string>) =>
+  Object.fromEntries(Object.entries(picks).map(([key, pick]) => {
+    const [status, , fast, accurate] = pick.split(" ");
+    return [key, `${status} ${fast} ${accurate}`];
+  }));
+
+test("the package's code on Pi Voice's data reproduces every Pi Voice status, Fast and Accurate pick", () => {
   const catalog = createCatalog(piVoiceCatalog());
   const snapshot = pickSnapshot({
     models: catalog.curatedModels,
@@ -47,5 +61,5 @@ test("the package's code on Pi Voice's data reproduces every Pi Voice pick", () 
     languageIdentity,
   });
   assert.deepEqual(snapshot.preferredLanguages, piVoicePicks.preferredLanguages);
-  assert.deepEqual(snapshot.picks, piVoicePicks.picks);
+  assert.deepEqual(withoutBest(snapshot.picks), withoutBest(piVoicePicks.picks));
 });

@@ -55,6 +55,54 @@ The functions Pi Voice had keep their names and behaviour (`recommendModels`,
 `createCatalog(data)` binds them all to a different catalog, e.g. one fetched
 at runtime.
 
+### How the picks are made
+
+Every pick is judged on the benchmark machines, not the user's: error is the
+FLEURS word (or character) error rate at the default quant, and wait is the
+processing time after a 30-second dictation (`dictationSeconds`). For several
+languages, error is the geometric mean over them, and the worst one is kept too.
+The values below are `methodology` in `curation.yaml`.
+
+1. **The pool.** Only models that speak every chosen language and have
+   benchmarks for them. Quality is a hard constraint: if any model stays under
+   `maxLanguageErrorPercent` (20%) on every chosen language, only those count,
+   and among them models that can switch between the languages automatically
+   come first.
+2. **Best** balances accuracy and wait in proportion, among the pool within
+   `overallMaxWaitSeconds` (5 s). The lowest score wins:
+
+   ```
+   accuracy = ½ × error + ½ × worst language's error        (worstLanguageWeight 0.5)
+              × 0.95 for streaming models                    (streamingErrorDiscount)
+   score    = ln(accuracy + 3) + β × ln(max(wait, 1.5 s))    (errorOffsetPercent, instantWaitSeconds)
+   β        = ln(1 / (1 − 0.2)) / ln 3                       (speedTradeErrorShare)
+   ```
+
+   In words: a model three times as fast may make up to 20% more errors and
+   still be the better pick. Ratios rather than points or seconds, because
+   going from 3 s to 1 s feels like going from 1.5 s to 0.5 s, and 6% error
+   is to 3% what 12% is to 6%. Three points are added to every error first,
+   so small gaps between already low error rates (3.7% against 4.7%) count
+   for less than the same ratio between high ones. Waits under 1.5 s all
+   count as instant. For several languages the worst one weighs half, so a
+   model that is good at English cannot hide a weak second language.
+   Streaming models, which type while the user speaks, get a small edge.
+   When no usable model fits 5 s, the same score decides among those within
+   `accurateMaxWaitSeconds` (10 s), and past that the quickest usable model.
+3. **Fast** is the most accurate model in the pool that finishes within
+   `fastCpuMaxWaitSeconds` (4 s) on the benchmark CPU, else the quickest one
+   there.
+4. **Accurate** is the most accurate model in the pool within
+   `accurateMaxWaitSeconds` (10 s), else the most accurate one.
+5. When no model is under the floor, the closest one carries every role: it
+   is `experimental` below `experimentalMaxErrorPercent` (30%), or when its
+   confidence interval reaches it, otherwise `unsupported`. A pick at or over
+   `noteMinErrorPercent` (15%) on some language is still recommended, with
+   the shortfall named.
+
+`bestScore(methodology, model)` exposes the Best score, so an app that ranks
+models itself (on another machine tier, say) orders them the same way.
+
 ### Grades and the speed meter
 
 Grades are on measured error at the benchmarked quant: A under 5%, B under
@@ -161,4 +209,5 @@ One-time setup:
 
 `test/fixtures/pi-voice-picks.json` and `pi-voice-data.json` record Pi
 Voice's picks and data at the time of the move; `parity.test.ts` proves this
-code reproduces them exactly. `picks.json` is this package's own snapshot.
+code still reproduces their status, Fast and Accurate picks exactly (Best has
+changed since, see above). `picks.json` is this package's own snapshot.
