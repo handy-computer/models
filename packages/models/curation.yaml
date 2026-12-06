@@ -7,7 +7,7 @@
 
 # The transcribe.cpp release the facts and benchmarks come from. Use the
 # engine version the apps ship: benchmarks can change with engine behaviour.
-transcribeCpp: v0.4.0
+transcribeCpp: v0.5.2
 
 # Where recommendation numbers come from. Accuracy and the default download
 # are always the same quant, so a grade describes the file users get.
@@ -174,7 +174,9 @@ names:
   parakeet-rnnt-1.1b: Parakeet RNN-T 1.1B
   parakeet-tdt_ctc-1.1b: Parakeet TDT-CTC 1.1B
   parakeet-tdt-1.1b: Parakeet TDT 1.1B
+  sava: SAVA
   silero-vad-v6.2: Silero VAD v6.2
+  smart-turn-v3.2: Smart Turn v3.2
   Voxtral-Small-24B-2507: Voxtral Small 24B
   whisper-base: Whisper Base
   whisper-base.en: Whisper Base English

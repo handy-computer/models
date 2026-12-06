@@ -22,8 +22,9 @@
 // shipped rather than unknown (a relocation need not change model bytes).
 //
 // A public Hugging Face repo counts as released. A model whose repo is still
-// private is pinned with `"private": true` and left out of the catalog until
-// a later `pins` finds it public.
+// private gets no pin and is left out of the catalog until a later `pins`
+// finds it public. Nothing here names it: no pins.json entry, no log line, no
+// PR text (CI logs and PRs are public). Only the count is printed.
 //
 // The transcribe.cpp checkout defaults to ../../../transcribe.cpp (a sibling
 // of this repo); override with --transcribe-cpp <path> or TRANSCRIBE_CPP. It
@@ -266,13 +267,15 @@ if (updatePins) {
         const { record } = item;
         const repo = record.published_repo;
         const id = repo.split("/")[1].replace(/-gguf$/, "");
-        if (pinMatches(pins[id], record.downloads) && !pins[id].private) continue;
+        // Entries from before private repos went unpinned carry no revision.
+        if (pins[id]?.private) delete pins[id];
+        if (pinMatches(pins[id], record.downloads)) continue;
         try {
           const was = pins[id];
           if (await isPrivate(repo)) {
-            // Keep any earlier pin, so the model resumes it once public.
-            pins[id] = { private: true, ...was };
-            console.error(`skipped ${id}: ${repo} is private`);
+            // A model we shipped can't quietly vanish: a person decides. One
+            // never shipped stays unpinned and unnamed.
+            if (was) problems.push(`${id}: was published, but ${repo} is no longer public`);
             continue;
           }
           const preferred = [...new Set([was?.revision, ...(preferredRevisions.get(id.toLowerCase()) ?? [])].filter(Boolean))];
@@ -313,23 +316,25 @@ const quant = curation.benchmarks.quant;
 const models = [];
 const benchmarks = {};
 const problems = [];
+let unpinned = 0;
 
 for (const { stem, blob, record } of records) {
   const repository = record.published_repo;
   const id = repository.split("/")[1].replace(/-gguf$/, "");
   const role = record.role ?? "asr";
   const editorial = curated[id] ?? (detector.id === id ? detector : undefined);
-  const name = names[id];
-  if (name === undefined) console.error(`${id} has no name in curation.yaml; using ${tidyName(id)}`);
   const pin = pins[id];
-  if (pin?.private) {
-    console.error(`left out ${id}: ${repository} is private`);
+  // No pin: not public yet (or `npm run pins` hasn't run). Left out unnamed.
+  if (!pin || pin.private) {
+    unpinned++;
     continue;
   }
   if (!pinMatches(pin, record.downloads)) {
-    problems.push(`${id}: ${pin ? "pin is stale" : "no pin"} for transcribe.cpp ${tag}; run npm run pins`);
+    problems.push(`${id}: pin is stale for transcribe.cpp ${tag}; run npm run pins`);
     continue;
   }
+  const name = names[id];
+  if (name === undefined) console.error(`${id} has no name in curation.yaml; using ${tidyName(id)}`);
 
   const files = {};
   for (const { quant: fileQuant, filename, size_bytes } of record.downloads) {
@@ -405,6 +410,9 @@ for (const id of Object.keys(curated)) {
 }
 if (byId.get(detector.id)?.role !== "langid") problems.push(`language detector ${detector.id} is not a langid model`);
 if (problems.length) fail(problems.join("\n  "));
+if (unpinned) {
+  console.error(`left out ${unpinned} model(s) with no pin: not public on Hugging Face yet, or run npm run pins`);
+}
 
 // Curated models first, in curation order, then everything else by id.
 const order = Object.keys(curated);

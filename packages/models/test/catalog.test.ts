@@ -1,6 +1,7 @@
 // Invariants of the generated catalog.json that apps rely on.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   ALL_MODELS,
@@ -9,8 +10,24 @@ import {
   CURATED_MODELS,
   LANGUAGE_DETECTION_MODEL,
   modelFile,
+  MODEL_ROLES,
   modelsForEngine,
 } from "../src/index.ts";
+
+test("every role is a ModelRole", () => {
+  const roles = new Set<string>(MODEL_ROLES);
+  for (const model of ALL_MODELS) assert.ok(roles.has(model.role), `${model.id}: role ${model.role} is not in MODEL_ROLES (src/types.ts)`);
+});
+
+test("pins.json holds only models in the catalog", () => {
+  // A pin for anything else would name a model that isn't public.
+  const pins = JSON.parse(readFileSync(new URL("../pins.json", import.meta.url), "utf8")) as Record<string, object>;
+  const ids = new Set(ALL_MODELS.map((model) => model.id));
+  for (const [id, pin] of Object.entries(pins)) {
+    assert.ok(ids.has(id), `pins.json has an entry for ${id}, which the catalog doesn't publish`);
+    assert.ok(!("private" in pin), `pins.json marks ${id} private`);
+  }
+});
 
 test("ids are unique and every result belongs to a model", () => {
   const ids = new Set(ALL_MODELS.map((model) => model.id));

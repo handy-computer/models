@@ -3,6 +3,7 @@ import { createCatalog } from "./create.ts";
 import type { CatalogData } from "./types.ts";
 
 export type * from "./types.ts";
+export { MODEL_ROLES } from "./types.ts";
 export { createCatalog, type Catalog } from "./create.ts";
 export {
   canonicalLanguage,
