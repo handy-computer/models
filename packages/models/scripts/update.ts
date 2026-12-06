@@ -152,6 +152,9 @@ function wouldBePicked(model: CatalogModel): string[] {
 
 run("npm", ["version", "patch", "--no-git-tag-version"]);
 const version = JSON.parse(read("package.json")).version as string;
+// The Rust crate always carries the package's version.
+const cargoToml = file("../../crates/handy-models/Cargo.toml");
+writeFileSync(cargoToml, readFileSync(cargoToml, "utf8").replace(/^version = "[^"]*"/m, `version = "${version}"`));
 
 const engineMoved = oldCatalog.transcribeCpp !== newCatalog.transcribeCpp;
 const title = engineMoved

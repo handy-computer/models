@@ -44,9 +44,20 @@ example, after a file relocation). Compare hashes before treating it as a
 model update. A download at neither isn't one the catalog ever shipped.
 Cache reuse and migration are the app's responsibility.
 
-Rust (Handy) reads the same file: `@handy-computer/models/catalog.json`.
-Unknown fields can be ignored; the `schema` number changes on any breaking
-change.
+Beyond the four capability booleans (plus `diarize`), each model carries
+what its transcribe.cpp record says it can do, so an app can show it before
+the download: `streaming` (mode and latency presets, or null),
+`translation` (targets and `[from, to]` pairs, or null),
+`timestampGranularities`, `maxSpeakers` (diarizing models), `maxAudioSeconds`
+(null: no practical limit) and `longFormStrategy`. A fact the record leaves
+out is null or empty, never guessed here. `englishPicks` holds
+`recommend(["en"])` as ids, for readers that can't run the method.
+
+Rust reads the same file. The `handy-models` crate
+([`crates/handy-models`](../../crates/handy-models)) compiles it in, at the
+same version, with serde types and helpers; `generate` writes its copy and
+CI fails if the two differ. Unknown fields can be ignored; the `schema`
+number changes on any breaking change.
 
 The functions Pi Voice had keep their names and behaviour (`recommendModels`,
 `benchmarkModels`, `frontierModelIds`, `accuracyGrade`, `languageAccuracyGrade`,

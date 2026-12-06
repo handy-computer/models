@@ -14,6 +14,14 @@ import {
   modelsForEngine,
 } from "../src/index.ts";
 
+test("the Rust crate has the package's version and catalog.json", () => {
+  const crate = new URL("../../../crates/handy-models/", import.meta.url);
+  const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+  const cargo = readFileSync(new URL("Cargo.toml", crate), "utf8");
+  assert.equal(/^version = "([^"]*)"/m.exec(cargo)?.[1], version);
+  assert.equal(readFileSync(new URL("catalog.json", crate), "utf8"), readFileSync(new URL("../catalog.json", import.meta.url), "utf8"));
+});
+
 test("every role is a ModelRole", () => {
   const roles = new Set<string>(MODEL_ROLES);
   for (const model of ALL_MODELS) assert.ok(roles.has(model.role), `${model.id}: role ${model.role} is not in MODEL_ROLES (src/types.ts)`);
@@ -91,6 +99,47 @@ test("the language detector is a published langid model", () => {
   assert.ok(LANGUAGE_DETECTION_MODEL.languages.length > 100);
   assert.equal(LANGUAGE_DETECTION_MODEL.quant, "F16");
   assert.ok(LANGUAGE_DETECTION_MODEL.files.Q8_0, "earlier default stays published");
+});
+
+test("each model's facts agree with its capabilities", () => {
+  const strategies = new Set(["chunked-unbounded", "hard-cap", "soft-window"]);
+  const granularities = new Set(["segment", "word", "token"]);
+  for (const model of ALL_MODELS) {
+    const { capabilities: caps } = model;
+    assert.equal(typeof caps.diarize, "boolean", model.id);
+    assert.ok(strategies.has(model.longFormStrategy!), `${model.id}: long-form strategy ${model.longFormStrategy}`);
+    assert.ok(model.maxAudioSeconds === null || model.maxAudioSeconds! > 0, model.id);
+
+    assert.equal(model.streaming !== null, caps.streaming, `${model.id}: streaming`);
+    const presets = model.streaming?.presets ?? [];
+    assert.ok(presets.filter((preset) => preset.default).length <= 1, `${model.id}: one default preset at most`);
+    for (const preset of presets) assert.ok(preset.name && (preset.lookaheadMs ?? 0) >= 0, `${model.id}: ${preset.name}`);
+
+    assert.equal(model.translation !== null, caps.translate, `${model.id}: translation`);
+    if (model.translation) {
+      assert.ok(model.translation.targets || model.translation.pairs, `${model.id}: translation says where to`);
+      for (const pair of model.translation.pairs ?? []) {
+        assert.ok(pair.length === 2 && pair[0] && pair[1] && pair[0] !== pair[1], `${model.id}: pair ${pair.join(">")}`);
+      }
+    }
+
+    assert.equal(model.timestampGranularities!.length > 0, caps.timestamps, `${model.id}: timestamps`);
+    for (const granularity of model.timestampGranularities!) assert.ok(granularities.has(granularity), model.id);
+
+    assert.equal("maxSpeakers" in model, caps.diarize, `${model.id}: maxSpeakers only on diarizing models`);
+  }
+  // Spot checks against transcribe.cpp 0.5.2's records.
+  const unified = catalog.getModel("parakeet-unified-en-0.6b")!;
+  assert.equal(unified.streaming?.mode, "buffered");
+  assert.ok(unified.streaming!.presets.length > 1);
+  assert.deepEqual(catalog.getModel("canary-1b-v2")!.translation!.pairs![0], ["en", "bg"]);
+  assert.deepEqual(catalog.getModel("whisper-large-v3-turbo")!.timestampGranularities, ["segment"]);
+});
+
+test("the English picks are recommend([\"en\"])", () => {
+  const picks = catalog.recommend(["en"]);
+  const pick = (role: string) => picks.find((candidate) => candidate.roles.includes(role as never))?.model.id;
+  assert.deepEqual(catalog.data.englishPicks, { best: pick("best"), fast: pick("fast"), accurate: pick("accurate") });
 });
 
 test("engine filtering keeps models whose minimum engine is not newer", () => {

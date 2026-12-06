@@ -1,6 +1,6 @@
 # @handy-computer/models: check, update daily, publish.
 #
-#   pull_request / push   generate --check, tests, build
+#   pull_request / push   generate --check, tests, build, the Rust crate's tests
 #   schedule (daily)      move to the newest transcribe.cpp release, refresh
 #                         pins, regenerate. Any change opens (or refreshes) one
 #                         PR for review; nothing lands on main without a merge.
@@ -23,9 +23,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["packages/models/**", ".github/workflows/models.yml"]
+    paths: ["packages/models/**", "crates/handy-models/**", ".github/workflows/models.yml"]
   pull_request:
-    paths: ["packages/models/**", ".github/workflows/models.yml"]
+    paths: ["packages/models/**", "crates/handy-models/**", ".github/workflows/models.yml"]
 
 concurrency:
   group: models-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
@@ -66,6 +66,8 @@ jobs:
         run: npm run generate -- --check --pins-base "$RUNNER_TEMP/base-pins.json"
       - run: npm test
       - run: npm run build
+      - name: The Rust crate (handy-models)
+        run: cargo test --manifest-path ../../crates/handy-models/Cargo.toml
 
   update:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -103,6 +105,7 @@ jobs:
         run: |
           npm test
           npm run build
+          cargo test --manifest-path ../../crates/handy-models/Cargo.toml
           cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open or refresh the review PR
@@ -113,7 +116,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git switch -q -c "$BRANCH"
-          git add -A .
+          git add -A . ../../crates/handy-models
           git commit -q -m "$TITLE"
           git push -q --force origin "$BRANCH"
           {

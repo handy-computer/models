@@ -7,6 +7,28 @@
 export const MODEL_ROLES = ["asr", "langid", "vad", "diarize", "turn"] as const;
 export type ModelRole = (typeof MODEL_ROLES)[number];
 
+export type TimestampGranularity = "segment" | "word" | "token";
+
+/**
+ * How long input is handled: chunked without a limit, refused past a hard
+ * cap, or degrading past a soft window.
+ */
+export type LongFormStrategy = "chunked-unbounded" | "hard-cap" | "soft-window";
+
+/** A streaming latency preset, in milliseconds of audio. */
+export type StreamingPreset = {
+  readonly name: string;
+  /** Left context kept. */
+  readonly leftMs: number | null;
+  readonly chunkMs: number | null;
+  /** Right context awaited. */
+  readonly rightMs: number | null;
+  /** Audio buffered before a chunk's words appear: the delay a user feels. */
+  readonly lookaheadMs: number | null;
+  /** The preset the engine uses unless told otherwise. */
+  readonly default: boolean;
+};
+
 export type ModelFile = {
   /** Path within the repository at `revision`. */
   readonly filename: string;
@@ -46,7 +68,33 @@ export type CatalogModel = {
     readonly languageDetection: boolean;
     /** Can return word or segment timestamps. */
     readonly timestamps: boolean;
+    /** Labels speakers. Catalogs before 0.4.0 lack it. */
+    readonly diarize?: boolean;
   };
+  // The facts below come from the transcribe.cpp record. Catalogs before
+  // 0.4.0 lack them; a fact the record leaves out is null, never guessed.
+  /** How a streaming model streams; null when it doesn't. */
+  readonly streaming?: {
+    /** "buffered", "cache-aware" or "native", when known. */
+    readonly mode: string | null;
+    /** The shipped latency presets; empty when the record lists none. */
+    readonly presets: readonly StreamingPreset[];
+  } | null;
+  /** Where a translating model translates to; null when it doesn't. */
+  readonly translation?: {
+    /** Targets reachable from any source language; null when only `pairs` apply. */
+    readonly targets: readonly string[] | null;
+    /** The only accepted [from, to] pairs; null when any source reaches every target. */
+    readonly pairs: readonly (readonly [string, string])[] | null;
+  } | null;
+  /** What timestamps come back; empty when none. */
+  readonly timestampGranularities?: readonly TimestampGranularity[];
+  /** The most speakers a diarizing model tells apart (null when unknown). Only on diarizing models. */
+  readonly maxSpeakers?: number | null;
+  /** The longest usable input in seconds; null means no practical limit. */
+  readonly maxAudioSeconds?: number | null;
+  /** How long input is handled (transcribe.cpp's docs/input-limits.md). */
+  readonly longFormStrategy?: LongFormStrategy | null;
   /** The default file's key in `files`: always the benchmarked quant for curated models. */
   readonly quant: string;
   readonly role: ModelRole;
@@ -124,6 +172,11 @@ export type CatalogData = {
   readonly benchmarks: unknown;
   /** Id of the shared spoken-language detector. */
   readonly languageDetector: string;
+  /**
+   * recommend(["en"]) at the catalog's engine, as model ids, for readers
+   * that can't run the method. Catalogs before 0.4.0 lack it.
+   */
+  readonly englishPicks?: { readonly best: string; readonly fast: string; readonly accurate: string };
   /** Every published model: curated first, then the rest by id. */
   readonly models: readonly CatalogModel[];
   /** Benchmark results keyed by model id. */
