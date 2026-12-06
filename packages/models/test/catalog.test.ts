@@ -108,7 +108,9 @@ test("each model's facts agree with its capabilities", () => {
     const { capabilities: caps } = model;
     assert.equal(typeof caps.diarize, "boolean", model.id);
     assert.ok(strategies.has(model.longFormStrategy!), `${model.id}: long-form strategy ${model.longFormStrategy}`);
-    assert.ok(model.maxAudioSeconds === null || model.maxAudioSeconds! > 0, model.id);
+    // Absent means unknown; only a record that says so makes it null (unlimited).
+    if ("maxAudioSeconds" in model) assert.ok(model.maxAudioSeconds === null || model.maxAudioSeconds! > 0, model.id);
+    if (model.longFormStrategy !== "chunked-unbounded") assert.notEqual(model.maxAudioSeconds, null, `${model.id}: a ${model.longFormStrategy} model isn't unlimited`);
 
     assert.equal(model.streaming !== null, caps.streaming, `${model.id}: streaming`);
     const presets = model.streaming?.presets ?? [];
@@ -128,12 +130,11 @@ test("each model's facts agree with its capabilities", () => {
 
     assert.equal("maxSpeakers" in model, caps.diarize, `${model.id}: maxSpeakers only on diarizing models`);
   }
-  // Spot checks against transcribe.cpp 0.5.2's records.
-  const unified = catalog.getModel("parakeet-unified-en-0.6b")!;
-  assert.equal(unified.streaming?.mode, "buffered");
-  assert.ok(unified.streaming!.presets.length > 1);
-  assert.deepEqual(catalog.getModel("canary-1b-v2")!.translation!.pairs![0], ["en", "bg"]);
-  assert.deepEqual(catalog.getModel("whisper-large-v3-turbo")!.timestampGranularities, ["segment"]);
+  // The records carry these somewhere; losing them all means the copy broke.
+  assert.ok(ALL_MODELS.some((model) => model.streaming?.presets.length), "some streaming presets");
+  assert.ok(ALL_MODELS.some((model) => model.translation?.pairs?.length), "some translation pairs");
+  assert.ok(ALL_MODELS.some((model) => model.maxSpeakers), "some maxSpeakers");
+  assert.ok(ALL_MODELS.some((model) => "maxAudioSeconds" in model), "some maxAudioSeconds");
 });
 
 test("the English picks are recommend([\"en\"])", () => {

@@ -175,7 +175,8 @@ function facts(record) {
     translation,
     timestampGranularities: caps.timestamps?.supported === true ? (caps.timestamps.granularities ?? []) : [],
     ...(caps.diarize?.supported === true ? { maxSpeakers: caps.diarize.max_speakers ?? null } : {}),
-    maxAudioSeconds: record.max_audio_s ?? null,
+    // Most records leave it out; absent means unknown, not unlimited.
+    ...("max_audio_s" in record ? { maxAudioSeconds: record.max_audio_s } : {}),
     longFormStrategy: record.long_form_strategy ?? null,
   };
 }

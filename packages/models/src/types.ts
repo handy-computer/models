@@ -91,7 +91,10 @@ export type CatalogModel = {
   readonly timestampGranularities?: readonly TimestampGranularity[];
   /** The most speakers a diarizing model tells apart (null when unknown). Only on diarizing models. */
   readonly maxSpeakers?: number | null;
-  /** The longest usable input in seconds; null means no practical limit. */
+  /**
+   * The longest usable input in seconds; null means no practical limit.
+   * Absent when the record doesn't say: see `longFormStrategy`.
+   */
   readonly maxAudioSeconds?: number | null;
   /** How long input is handled (transcribe.cpp's docs/input-limits.md). */
   readonly longFormStrategy?: LongFormStrategy | null;

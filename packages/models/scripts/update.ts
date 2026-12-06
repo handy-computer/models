@@ -5,6 +5,7 @@
 //
 //   needs review       any pick changes, or a curated model's (or the language
 //                      detector's) download, licence, languages, capabilities
+//                      (and the facts beside them)
 //                      or minimum engine changes, or a curated model disappears
 //   needs a name       published models missing from `names` in curation.yaml
 //
@@ -121,6 +122,9 @@ for (const id of reviewedIds) {
   if (was.license !== now.license) fields.push(`licence ${was.license} → ${now.license}`);
   if (!same(was.languages, now.languages)) fields.push(`languages (${was.languages.length} → ${now.languages.length})`);
   if (!same(was.capabilities, now.capabilities)) fields.push("capabilities");
+  const facts = ["streaming", "translation", "timestampGranularities", "maxSpeakers", "maxAudioSeconds", "longFormStrategy"] as const;
+  const changedFacts = facts.filter((fact) => !same(was[fact], now[fact]));
+  if (changedFacts.length) fields.push(changedFacts.join(", "));
   if (was.minEngine !== now.minEngine) fields.push(`minimum engine ${was.minEngine} → ${now.minEngine}`);
   if (fields.length) curatedChanges.push(`${id}: ${fields.join(", ")}`);
 }

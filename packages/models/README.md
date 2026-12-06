@@ -49,7 +49,8 @@ what its transcribe.cpp record says it can do, so an app can show it before
 the download: `streaming` (mode and latency presets, or null),
 `translation` (targets and `[from, to]` pairs, or null),
 `timestampGranularities`, `maxSpeakers` (diarizing models), `maxAudioSeconds`
-(null: no practical limit) and `longFormStrategy`. A fact the record leaves
+(null: no practical limit; absent: the record doesn't say) and
+`longFormStrategy`. A fact the record leaves
 out is null or empty, never guessed here. `englishPicks` holds
 `recommend(["en"])` as ids, for readers that can't run the method.
 

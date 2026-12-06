@@ -68,7 +68,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -136,7 +135,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -188,7 +186,6 @@
         ]
       },
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -233,7 +230,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -370,7 +366,6 @@
       "timestampGranularities": [
         "segment"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -417,7 +412,6 @@
       },
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -475,7 +469,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -533,7 +526,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -567,7 +559,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -628,7 +619,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -690,7 +680,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -821,7 +810,6 @@
         ]
       },
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -853,7 +841,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -886,7 +873,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -920,7 +906,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -954,7 +939,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -988,7 +972,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -1020,7 +1003,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -1082,7 +1064,6 @@
         ]
       },
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -1116,7 +1097,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -1150,7 +1130,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -1192,7 +1171,6 @@
         "token"
       ],
       "maxSpeakers": null,
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -1253,7 +1231,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -1289,7 +1266,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -1340,7 +1316,6 @@
         "pairs": null
       },
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -1477,7 +1452,6 @@
       "timestampGranularities": [
         "segment"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -1612,7 +1586,6 @@
       "timestampGranularities": [
         "segment"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -1651,7 +1624,6 @@
       "timestampGranularities": [
         "segment"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -1789,7 +1761,6 @@
       "timestampGranularities": [
         "segment"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -1840,7 +1811,6 @@
         ]
       },
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -1892,7 +1862,6 @@
         ]
       },
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -1928,7 +1897,6 @@
       "translation": null,
       "timestampGranularities": [],
       "maxSpeakers": 4,
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "diarize",
@@ -1959,7 +1927,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -1993,7 +1960,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -2055,7 +2021,6 @@
         ]
       },
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -2091,7 +2056,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -2130,7 +2094,6 @@
         "word"
       ],
       "maxSpeakers": null,
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -2162,7 +2125,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2329,7 +2291,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2360,7 +2321,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2391,7 +2351,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2422,7 +2381,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2453,7 +2411,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2484,7 +2441,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2515,7 +2471,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2547,7 +2502,6 @@
       },
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2579,7 +2533,6 @@
       },
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2611,7 +2564,6 @@
       },
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2640,7 +2592,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2671,7 +2622,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2702,7 +2652,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2733,7 +2682,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2764,7 +2712,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2795,7 +2742,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2826,7 +2772,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "soft-window",
       "quant": "Q8_0",
       "role": "asr",
@@ -2861,7 +2806,6 @@
         "segment"
       ],
       "maxSpeakers": null,
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -2898,7 +2842,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -2956,7 +2899,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -2990,7 +2932,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -3024,7 +2965,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -3082,7 +3022,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -3116,7 +3055,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -3150,7 +3088,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -3184,7 +3121,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -3218,7 +3154,6 @@
       "timestampGranularities": [
         "token"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -3251,7 +3186,6 @@
       },
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "turn",
@@ -3281,7 +3215,6 @@
       },
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "F32",
       "role": "vad",
@@ -3330,7 +3263,6 @@
       "streaming": null,
       "translation": null,
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "turn",
@@ -3378,7 +3310,6 @@
         "pairs": null
       },
       "timestampGranularities": [],
-      "maxAudioSeconds": null,
       "longFormStrategy": "hard-cap",
       "quant": "Q8_0",
       "role": "asr",
@@ -3515,7 +3446,6 @@
       "timestampGranularities": [
         "segment"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -3549,7 +3479,6 @@
       "timestampGranularities": [
         "segment"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -3686,7 +3615,6 @@
       "timestampGranularities": [
         "segment"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -3823,7 +3751,6 @@
       "timestampGranularities": [
         "segment"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -3857,7 +3784,6 @@
       "timestampGranularities": [
         "segment"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -3891,7 +3817,6 @@
       "timestampGranularities": [
         "segment"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -4028,7 +3953,6 @@
       "timestampGranularities": [
         "segment"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
@@ -4062,7 +3986,6 @@
       "timestampGranularities": [
         "segment"
       ],
-      "maxAudioSeconds": null,
       "longFormStrategy": "chunked-unbounded",
       "quant": "Q8_0",
       "role": "asr",
