@@ -1,5 +1,11 @@
-/** What a published model is for. Only `asr` models transcribe or get recommended. */
-export type ModelRole = "asr" | "langid" | "vad" | "diarize";
+/**
+ * What a published model is for: transcription, spoken-language detection,
+ * voice activity, speaker diarization, or end-of-turn detection. Only `asr`
+ * models transcribe or get recommended. A test fails when transcribe.cpp
+ * publishes a role missing here.
+ */
+export const MODEL_ROLES = ["asr", "langid", "vad", "diarize", "turn"] as const;
+export type ModelRole = (typeof MODEL_ROLES)[number];
 
 export type ModelFile = {
   /** Path within the repository at `revision`. */

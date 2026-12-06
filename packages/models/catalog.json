@@ -2604,7 +2604,7 @@
     },
     {
       "id": "sava",
-      "name": "Sava",
+      "name": "SAVA",
       "description": "",
       "repository": "handy-computer/sava-gguf",
       "revision": "14148ff23a26fb049b8491388b9b23c3ddd05834",
@@ -2646,7 +2646,7 @@
     },
     {
       "id": "smart-turn-v3.2",
-      "name": "Smart Turn V3.2",
+      "name": "Smart Turn v3.2",
       "description": "",
       "repository": "handy-computer/smart-turn-v3.2-gguf",
       "revision": "c298dfe77553dc2f15a2b2ffee6d256abf96e82a",

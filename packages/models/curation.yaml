@@ -174,7 +174,9 @@ names:
   parakeet-rnnt-1.1b: Parakeet RNN-T 1.1B
   parakeet-tdt_ctc-1.1b: Parakeet TDT-CTC 1.1B
   parakeet-tdt-1.1b: Parakeet TDT 1.1B
+  sava: SAVA
   silero-vad-v6.2: Silero VAD v6.2
+  smart-turn-v3.2: Smart Turn v3.2
   Voxtral-Small-24B-2507: Voxtral Small 24B
   whisper-base: Whisper Base
   whisper-base.en: Whisper Base English
