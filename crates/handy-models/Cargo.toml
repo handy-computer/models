@@ -1,0 +1,17 @@
+[package]
+name = "handy-models"
+# Always the npm package's version (packages/models/package.json); a test
+# there checks it.
+version = "0.4.0"
+edition = "2021"
+rust-version = "1.70"
+description = "The curated transcribe.cpp model catalog shared by Handy, Pi Voice and models.handy.computer"
+license = "MIT"
+repository = "https://github.com/handy-computer/models"
+homepage = "https://models.handy.computer"
+readme = "README.md"
+include = ["src/**", "catalog.json", "README.md", "Cargo.toml"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

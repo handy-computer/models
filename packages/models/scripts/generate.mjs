@@ -6,8 +6,9 @@
 //      thresholds, the language detector);
 //   3. pins.json (Hugging Face revision and per-file sha256, a lock file).
 //
-//   npm run generate                 offline; fails if a pin is missing or stale
-//   npm run generate -- --check      exit 1 when catalog.json is out of date
+//   npm run generate                 offline; writes catalog.json and the Rust
+//                                    crate's copy (crates/handy-models)
+//   npm run generate -- --check      exit 1 when either is out of date
 //   npm run pins                     refresh pins from Hugging Face, then generate
 //   npm run pins -- --prefer <catalog.json>   try an app's existing revisions first
 //   --pins-base <pins.json>          fail if a revision in that earlier pins.json
@@ -51,6 +52,8 @@ const updatePins = flag("--update-pins");
 const check = flag("--check");
 const pinsBase = option("--pins-base");
 const catalogPath = resolve(root, "catalog.json");
+// The Rust crate ships the same file: generate writes both, --check checks both.
+const crateCatalogPath = resolve(root, "../../crates/handy-models/catalog.json");
 const pinsPath = resolve(root, "pins.json");
 
 const fail = (message) => {
@@ -139,6 +142,44 @@ function minEngine(stem, blob, record) {
 }
 
 // ─── helpers ───────────────────────────────────────────────────────────────
+
+// What a model can do beyond the capability booleans, copied from its
+// transcribe.cpp record (names in camelCase; see src/types.ts). Absent facts
+// are null or empty, never guessed.
+function facts(record) {
+  const caps = record.capabilities ?? {};
+  const streaming = caps.streaming?.supported === true
+    ? {
+        mode: caps.streaming.mode ?? null,
+        presets: (caps.streaming.presets ?? []).map((preset) => ({
+          name: preset.name,
+          leftMs: preset.left_ms ?? null,
+          chunkMs: preset.chunk_ms ?? null,
+          rightMs: preset.right_ms ?? null,
+          lookaheadMs: preset.lookahead_ms ?? null,
+          default: preset.is_default === true,
+        })),
+      }
+    : null;
+  const pair = (value) => {
+    if (typeof value !== "string") return [value.from, value.to];
+    const parts = value.split(">");
+    if (parts.length !== 2 || !parts[0] || !parts[1]) fail(`${record.published_repo}: translation pair ${value}`);
+    return parts;
+  };
+  const translation = caps.translate?.supported === true
+    ? { targets: caps.translate.targets ?? null, pairs: caps.translate.pairs ? caps.translate.pairs.map(pair) : null }
+    : null;
+  return {
+    streaming,
+    translation,
+    timestampGranularities: caps.timestamps?.supported === true ? (caps.timestamps.granularities ?? []) : [],
+    ...(caps.diarize?.supported === true ? { maxSpeakers: caps.diarize.max_speakers ?? null } : {}),
+    // Most records leave it out; absent means unknown, not unlimited.
+    ...("max_audio_s" in record ? { maxAudioSeconds: record.max_audio_s } : {}),
+    longFormStrategy: record.long_form_strategy ?? null,
+  };
+}
 
 // Matches the website's claim normalisation: lowercase base subtag with the
 // dataset aliases applied.
@@ -365,7 +406,9 @@ for (const { stem, blob, record } of records) {
       translate: capabilities.translate?.supported === true,
       languageDetection: capabilities.lang_detect?.supported === true,
       timestamps: capabilities.timestamps?.supported === true,
+      diarize: capabilities.diarize?.supported === true,
     },
+    ...facts(record),
     quant: defaultQuant,
     role,
     curated: Boolean(curated[id]),
@@ -428,23 +471,46 @@ const catalog = {
   methodology: curation.methodology,
   benchmarks: curation.benchmarks,
   languageDetector: detector.id,
+  englishPicks: null,
   models,
   results: Object.fromEntries(models.filter((model) => benchmarks[model.id]).map((model) => [model.id, benchmarks[model.id]])),
 };
 
-// One model field per line, small objects (cells, files, capabilities) inline.
-const text = `${JSON.stringify(catalog, null, 2).replace(
-  /\{\n\s+"(?:error|accelerated|cpu|streaming|filename)":[^{}[\]]*?\n\s*\}/g,
-  (block) => JSON.stringify(JSON.parse(block)).replaceAll('":', '": ').replaceAll(/,(?=")/g, ", "),
-)}\n`;
+// The English picks, for readers that can't run recommend() (pi-voice's Rust
+// daemon takes its built-in model from here). The package's own method, at
+// the catalog's engine.
+{
+  const { createCatalog } = await import("../src/create.ts");
+  const picks = createCatalog(catalog).recommend(["en"]);
+  const pick = (role) => {
+    const found = picks.find((candidate) => candidate.roles.includes(role));
+    if (!found) fail(`no ${role} pick for English`);
+    return found.model.id;
+  };
+  catalog.englishPicks = { best: pick("best"), fast: pick("fast"), accurate: pick("accurate") };
+}
+
+// One model field per line, small objects (cells, files, capabilities,
+// streaming presets) and translation pairs inline.
+const text = `${JSON.stringify(catalog, null, 2)
+  .replace(
+    /\{\n\s+"(?:error|accelerated|cpu|streaming|filename|name)":[^{}[\]]*?\n\s*\}/g,
+    (block) => JSON.stringify(JSON.parse(block)).replaceAll('":', '": ').replaceAll(/,(?=")/g, ", "),
+  )
+  .replace(/^(\s*)"pairs": \[\n[\s\S]*?\n\1\]/gm, (block) =>
+    block.replace(/\[\n\s+("[^"\n]*"),\n\s+("[^"\n]*")\n\s*\]/g, "[$1, $2]"),
+  )}\n`;
 const pinsText = `${JSON.stringify(Object.fromEntries(Object.entries(pins).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`;
 
 if (check) {
   const current = existsSync(catalogPath) ? readFileSync(catalogPath, "utf8") : "";
   if (current !== text) fail("catalog.json is out of date; run npm run generate");
-  console.error("catalog.json is up to date");
+  const crateCopy = existsSync(crateCatalogPath) ? readFileSync(crateCatalogPath, "utf8") : "";
+  if (crateCopy !== text) fail("crates/handy-models/catalog.json differs from catalog.json; run npm run generate");
+  console.error("catalog.json is up to date, and the crate's copy matches");
 } else {
   writeFileSync(catalogPath, text);
+  writeFileSync(crateCatalogPath, text);
   if (updatePins) writeFileSync(pinsPath, pinsText);
   const count = models.filter((model) => model.curated).length;
   console.error(`wrote catalog.json: ${models.length} published, ${count} curated, from transcribe.cpp ${tag}`);

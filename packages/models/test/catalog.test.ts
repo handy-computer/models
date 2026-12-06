@@ -14,6 +14,14 @@ import {
   modelsForEngine,
 } from "../src/index.ts";
 
+test("the Rust crate has the package's version and catalog.json", () => {
+  const crate = new URL("../../../crates/handy-models/", import.meta.url);
+  const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+  const cargo = readFileSync(new URL("Cargo.toml", crate), "utf8");
+  assert.equal(/^version = "([^"]*)"/m.exec(cargo)?.[1], version);
+  assert.equal(readFileSync(new URL("catalog.json", crate), "utf8"), readFileSync(new URL("../catalog.json", import.meta.url), "utf8"));
+});
+
 test("every role is a ModelRole", () => {
   const roles = new Set<string>(MODEL_ROLES);
   for (const model of ALL_MODELS) assert.ok(roles.has(model.role), `${model.id}: role ${model.role} is not in MODEL_ROLES (src/types.ts)`);
@@ -91,6 +99,48 @@ test("the language detector is a published langid model", () => {
   assert.ok(LANGUAGE_DETECTION_MODEL.languages.length > 100);
   assert.equal(LANGUAGE_DETECTION_MODEL.quant, "F16");
   assert.ok(LANGUAGE_DETECTION_MODEL.files.Q8_0, "earlier default stays published");
+});
+
+test("each model's facts agree with its capabilities", () => {
+  const strategies = new Set(["chunked-unbounded", "hard-cap", "soft-window"]);
+  const granularities = new Set(["segment", "word", "token"]);
+  for (const model of ALL_MODELS) {
+    const { capabilities: caps } = model;
+    assert.equal(typeof caps.diarize, "boolean", model.id);
+    assert.ok(strategies.has(model.longFormStrategy!), `${model.id}: long-form strategy ${model.longFormStrategy}`);
+    // Absent means unknown; only a record that says so makes it null (unlimited).
+    if ("maxAudioSeconds" in model) assert.ok(model.maxAudioSeconds === null || model.maxAudioSeconds! > 0, model.id);
+    if (model.longFormStrategy !== "chunked-unbounded") assert.notEqual(model.maxAudioSeconds, null, `${model.id}: a ${model.longFormStrategy} model isn't unlimited`);
+
+    assert.equal(model.streaming !== null, caps.streaming, `${model.id}: streaming`);
+    const presets = model.streaming?.presets ?? [];
+    assert.ok(presets.filter((preset) => preset.default).length <= 1, `${model.id}: one default preset at most`);
+    for (const preset of presets) assert.ok(preset.name && (preset.lookaheadMs ?? 0) >= 0, `${model.id}: ${preset.name}`);
+
+    assert.equal(model.translation !== null, caps.translate, `${model.id}: translation`);
+    if (model.translation) {
+      assert.ok(model.translation.targets || model.translation.pairs, `${model.id}: translation says where to`);
+      for (const pair of model.translation.pairs ?? []) {
+        assert.ok(pair.length === 2 && pair[0] && pair[1] && pair[0] !== pair[1], `${model.id}: pair ${pair.join(">")}`);
+      }
+    }
+
+    assert.equal(model.timestampGranularities!.length > 0, caps.timestamps, `${model.id}: timestamps`);
+    for (const granularity of model.timestampGranularities!) assert.ok(granularities.has(granularity), model.id);
+
+    assert.equal("maxSpeakers" in model, caps.diarize, `${model.id}: maxSpeakers only on diarizing models`);
+  }
+  // The records carry these somewhere; losing them all means the copy broke.
+  assert.ok(ALL_MODELS.some((model) => model.streaming?.presets.length), "some streaming presets");
+  assert.ok(ALL_MODELS.some((model) => model.translation?.pairs?.length), "some translation pairs");
+  assert.ok(ALL_MODELS.some((model) => model.maxSpeakers), "some maxSpeakers");
+  assert.ok(ALL_MODELS.some((model) => "maxAudioSeconds" in model), "some maxAudioSeconds");
+});
+
+test("the English picks are recommend([\"en\"])", () => {
+  const picks = catalog.recommend(["en"]);
+  const pick = (role: string) => picks.find((candidate) => candidate.roles.includes(role as never))?.model.id;
+  assert.deepEqual(catalog.data.englishPicks, { best: pick("best"), fast: pick("fast"), accurate: pick("accurate") });
 });
 
 test("engine filtering keeps models whose minimum engine is not newer", () => {
