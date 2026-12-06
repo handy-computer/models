@@ -1478,9 +1478,6 @@
       }
     }
   },
-  "phonon-2": {
-    "private": true
-  },
   "Qwen3-ASR-0.6B": {
     "revision": "e4e16599b900eb0cb36e524514756bb92eb092b7",
     "files": {

@@ -7,7 +7,9 @@
 //                      detector's) download, licence, languages, capabilities
 //                      or minimum engine changes, or a curated model disappears
 //   needs a name       published models missing from `names` in curation.yaml
-//   not yet public     models left out because their Hugging Face repo is private
+//
+// Models whose Hugging Face repo is still private never appear: not in the
+// summary, the issues, pins.json or the logs. PRs and CI logs are public.
 //
 //   node scripts/update.ts [--transcribe-cpp <path>] [--summary <file>] [--candidates <file>]
 //
@@ -207,11 +209,6 @@ const unnamed = newCatalog.models.filter((model) => !(model.id in names));
 if (unnamed.length) {
   lines.push("### Needs a name", "", "These use a name tidied from the id. Add them to `names` in `curation.yaml`:", "");
   lines.push("```yaml", ...unnamed.map((model) => `  ${model.id}: ${model.name}`), "```", "");
-}
-const pins: Record<string, { private?: boolean }> = JSON.parse(read("pins.json"));
-const notPublic = Object.keys(pins).filter((id) => pins[id]!.private);
-if (notPublic.length) {
-  lines.push("### Not yet public", "", `Left out until their Hugging Face repo is public: ${notPublic.join(", ")}.`, "");
 }
 const other: string[] = [];
 if (curatedResultChanges.length) {

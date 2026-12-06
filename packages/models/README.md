@@ -166,8 +166,10 @@ spelling and the catalog's `repository` uses it, since Hugging Face tools name
 cache folders after it. The id stays transcribe.cpp's.
 
 A public Hugging Face repo counts as released. A model whose repo is still
-private is pinned with `"private": true` and left out of the catalog; a
-later `pins` picks it up once the repo is public.
+private gets no pin and is left out of the catalog; a later `pins` picks it
+up once the repo is public. Nothing in this repository names such a model:
+not `pins.json`, the logs or the daily PR (all public). `generate` prints only
+how many models it left out.
 
 ## Automation (`.github/workflows/models.yml`)
 
@@ -184,8 +186,7 @@ something when transcribe.cpp tags a new release. Then:
 
 The PR leads with what needs a closer look: pick changes; a curated model's
 (or the language detector's) download, licence, languages, capabilities or
-minimum engine; models that need a name; and models left out because their
-repo is still private. Nothing reaches main or npm without a merge, and every
+minimum engine; and models that need a name. Nothing reaches main or npm without a merge, and every
 release is a patch.
 
 PRs and pushes run `generate --check`, the tests and the build. A push to main
