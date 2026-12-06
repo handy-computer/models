@@ -219,6 +219,10 @@ One-time setup:
    `models.yml`. Trusted publishing needs no token to rotate. Alternatively,
    set an `NPM_TOKEN` repository secret.
 3. Optional: an `HF_TOKEN` secret, if Hugging Face rate-limits the pin step.
+4. The Rust crate: publish `crates/handy-models` once by hand (`cargo
+   publish`), then on crates.io add a trusted publisher for it: GitHub,
+   `handy-computer/models`, workflow `models.yml`. A push to main with a new
+   crate version (always the package's) then publishes it too.
 
 `test/fixtures/pi-voice-picks.json` and `pi-voice-data.json` record Pi
 Voice's picks and data at the time of the move; `parity.test.ts` proves this
