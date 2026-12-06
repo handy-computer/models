@@ -6,7 +6,9 @@
 #                         PR for review; nothing lands on main without a merge.
 #                         New models that would be picked if curated get an
 #                         issue each.
-#   push to main          publish to npm when package.json has a new version
+#   push to main          publish to npm when package.json has a new version,
+#                         and the handy-models crate to crates.io when
+#                         Cargo.toml has one (trusted publishing)
 #
 # One-time setup (see packages/models/README.md):
 #   - Settings > Actions > General: "Allow GitHub Actions to create and approve
@@ -178,3 +180,29 @@ jobs:
           npm install -g npm@11 --silent
           npm publish --access public
           echo "Published $name@$version." >> "$GITHUB_STEP_SUMMARY"
+
+      # The crate always carries the package's version. crates.io trusted
+      # publishing: a short-lived token from this workflow's OIDC identity.
+      - name: Is this crate version new?
+        id: crate
+        working-directory: crates/handy-models
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "User-Agent: handy-computer/models CI" \
+            "https://crates.io/api/v1/crates/handy-models/$version")
+          if [ "$code" = "200" ]; then echo "handy-models $version is already published."; echo "new=false" >> "$GITHUB_OUTPUT";
+          elif [ "$code" = "404" ]; then echo "new=true" >> "$GITHUB_OUTPUT";
+          else echo "crates.io answered $code"; exit 1; fi
+      - name: crates.io token
+        if: steps.crate.outputs.new == 'true'
+        id: crates-auth
+        uses: rust-lang/crates-io-auth-action@v1
+      - name: Publish the crate
+        if: steps.crate.outputs.new == 'true'
+        working-directory: crates/handy-models
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-auth.outputs.token }}
+        run: |
+          cargo publish
+          echo "Published handy-models ${{ steps.crate.outputs.version }}." >> "$GITHUB_STEP_SUMMARY"
