@@ -211,6 +211,64 @@
       }
     }
   },
+  "cohere-transcribe-2.0": {
+    "revision": "c5ee570b152bafdede71a08da15a10526d889209",
+    "files": {
+      "cohere-transcribe-2.0-BF16.gguf": {
+        "size": 4343263616,
+        "sha256": "d8d3d340370814d4b1d0cf768cb3a7ea9aa47902b978f9108d413a1714e5cd96"
+      },
+      "cohere-transcribe-2.0-F16.gguf": {
+        "size": 4343263616,
+        "sha256": "f5a2c13d6c99ec4f86a9107c997b776bb025c934f4b517985b409b26e8bee3f2"
+      },
+      "cohere-transcribe-2.0-Q8_0.gguf": {
+        "size": 2352361856,
+        "sha256": "5541edf296d1c2eac72aa299d653ad750dc1161c8986e1a3df560c3f1507d9ca"
+      },
+      "cohere-transcribe-2.0-Q6_K.gguf": {
+        "size": 1838045568,
+        "sha256": "917dce43b6fa76512bb33d1beb80b67e626e578b0fb7791639bf3de2ffb08f09"
+      },
+      "cohere-transcribe-2.0-Q5_K_M.gguf": {
+        "size": 1660023168,
+        "sha256": "dc4636fdfaee6f073eedc9f596277571b0d8ae978d5cb350aea1b68f9b1d6c72"
+      },
+      "cohere-transcribe-2.0-Q4_K_M.gguf": {
+        "size": 1404711296,
+        "sha256": "27ce7f9d9a69bf00353e8d69a17a4a79f070fad993a3e836ab76514589da8890"
+      }
+    }
+  },
+  "cohere-transcribe-2.0-nano": {
+    "revision": "e964315c3683c5c767418452ccce0819f455ac11",
+    "files": {
+      "cohere-transcribe-2.0-nano-BF16.gguf": {
+        "size": 941902880,
+        "sha256": "990033e5cfc4c819748a7e639e7febd901fa07e29708828a89d638411eb814c8"
+      },
+      "cohere-transcribe-2.0-nano-F16.gguf": {
+        "size": 941902880,
+        "sha256": "05349ae07c7278173f733ee443a6f8e094e13ed2172c63ff4ec7e652696011aa"
+      },
+      "cohere-transcribe-2.0-nano-Q8_0.gguf": {
+        "size": 527797280,
+        "sha256": "2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89"
+      },
+      "cohere-transcribe-2.0-nano-Q6_K.gguf": {
+        "size": 420820000,
+        "sha256": "367ab6e7dabc0e9c439281fa65565fc47a81080bb8c7cbaafd754d6e8fd2ffaf"
+      },
+      "cohere-transcribe-2.0-nano-Q5_K_M.gguf": {
+        "size": 385788960,
+        "sha256": "b4777c482d026ef4f9b9df26692e41abf0a214cf4324ebbee86756e97c16286f"
+      },
+      "cohere-transcribe-2.0-nano-Q4_K_M.gguf": {
+        "size": 334728224,
+        "sha256": "96685bb54510d43e6cd7c729d02931a232466721cc4de3cec5d5d4f3438bcf81"
+      }
+    }
+  },
   "cohere-transcribe-arabic-07-2026": {
     "revision": "715cbe09ca9b60fc1e497db1e4478fa9fcf4ac21",
     "files": {
@@ -312,6 +370,35 @@
       "Fun-ASR-Nano-2512-Q4_K_M.gguf": {
         "size": 556974848,
         "sha256": "444885fb7a16211a721e265dfe08c31b31e81fb9e2c4f21ab1079210cd038408"
+      }
+    }
+  },
+  "gigaam-multilingual-v2-e2e-rnnt": {
+    "revision": "900498822f139362454a97a487a9e9778ca57b01",
+    "files": {
+      "gigaam-multilingual-v2-e2e-rnnt-F32.gguf": {
+        "size": 3104463040,
+        "sha256": "8c7044f7a0ab1787792380a4f3ebe0bc2ef63d205fcda4068031937dd568bf89"
+      },
+      "gigaam-multilingual-v2-e2e-rnnt-F16.gguf": {
+        "size": 1554223552,
+        "sha256": "84ca8885f3106a5ec6784cf4867206999582f225cbe848d56cb387c2b1e6d1b1"
+      },
+      "gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf": {
+        "size": 827548800,
+        "sha256": "7918692c4479aef98a73df426df7d0487919676880f5ce667d8c484413cfaf03"
+      },
+      "gigaam-multilingual-v2-e2e-rnnt-Q6_K.gguf": {
+        "size": 641640064,
+        "sha256": "a7c4609681531417e4d73eecb03fea3120310060aaf1d977510d34fee727b956"
+      },
+      "gigaam-multilingual-v2-e2e-rnnt-Q5_K_M.gguf": {
+        "size": 555713664,
+        "sha256": "229689d98286bd7f17698f33b8f7c8839567d66b256e29813ad1ab601d090031"
+      },
+      "gigaam-multilingual-v2-e2e-rnnt-Q4_K_M.gguf": {
+        "size": 465101952,
+        "sha256": "787de12c943d14c947376447260da75272e92a1ff3eb981203b3985fb82379b6"
       }
     }
   },
@@ -428,6 +515,35 @@
       "gigaam-v3-rnnt-Q4_K_M.gguf": {
         "size": 183246752,
         "sha256": "33b09558330ccfdc5c156e6d6b57c89759a0ac3b653bcdfcd5f1e13f20fc1e76"
+      }
+    }
+  },
+  "gigaam-v4-e2e-rnnt": {
+    "revision": "442d9ac7b0e71f6db48ad8021600a51bf48509c8",
+    "files": {
+      "gigaam-v4-e2e-rnnt-F32.gguf": {
+        "size": 956411456,
+        "sha256": "6cd32ae7ded4ec470075ac7acb79c248b64818f118c6913a96c4a81ae11cd745"
+      },
+      "gigaam-v4-e2e-rnnt-F16.gguf": {
+        "size": 478906688,
+        "sha256": "2316a5ed089c77567ad0efcb2a334d8af5ab043188f877d47d77b39464ecb39e"
+      },
+      "gigaam-v4-e2e-rnnt-Q8_0.gguf": {
+        "size": 255076352,
+        "sha256": "debd6179b9948beba5c60c0944285e577f732610dd50dee1233884e4b46e3e29"
+      },
+      "gigaam-v4-e2e-rnnt-Q6_K.gguf": {
+        "size": 198385536,
+        "sha256": "2a026b8f602b657009440404c58babff079ca459d947f2af9b481e6e0cb2a38b"
+      },
+      "gigaam-v4-e2e-rnnt-Q5_K_M.gguf": {
+        "size": 171524096,
+        "sha256": "2b9cbe16df68637047b7037ba705c6a7ddec44c04a258f97b9e09454f0dfa9f9"
+      },
+      "gigaam-v4-e2e-rnnt-Q4_K_M.gguf": {
+        "size": 143673344,
+        "sha256": "69720d3f4f3b9e92babc29afb4c556569095b31c4581a696804dd236d4d26fbc"
       }
     }
   },
@@ -1043,6 +1159,23 @@
       }
     }
   },
+  "Nemotron-3-Diarization": {
+    "revision": "dfb4385f5adcd8a108821404b787dbf3835b4590",
+    "files": {
+      "Nemotron-3-Diarization-BF16.gguf": {
+        "size": 198937312,
+        "sha256": "652f1355abeaca953a126f4241828f60ca45d07c6b4648228e571faffc358c6d"
+      },
+      "Nemotron-3-Diarization-F16.gguf": {
+        "size": 200706784,
+        "sha256": "8d697d9e3762d53d53ae999f30bf1f3dffc2e8df741d4086cfd9190576af84a2"
+      },
+      "Nemotron-3-Diarization-Q8_0.gguf": {
+        "size": 108664384,
+        "sha256": "8bb6dbb3de10c94f2b413e83e0219f6a7c4a86e3a9be3074e2b46e17b9770028"
+      }
+    }
+  },
   "nemotron-3.5-asr-streaming-0.6b": {
     "revision": "6d44e540bc31b0de1dbe174a3cea87f53a7f22fb",
     "files": {
@@ -1069,6 +1202,35 @@
       "nemotron-3.5-asr-streaming-0.6b-Q4_K_M.gguf": {
         "size": 495831520,
         "sha256": "41c99fa5fb6f3d35f68e79adc3e755eca2232a8d921178bd647b71194792b8fd"
+      }
+    }
+  },
+  "nemotron-labs-unified-asr-0.6b": {
+    "revision": "b4e9896606dea32ab54d35ad8751e54864fb1af2",
+    "files": {
+      "nemotron-labs-unified-asr-0.6b-F32.gguf": {
+        "size": 2506964864,
+        "sha256": "994283d557f12a6e792ec2131109ae3b883a3207066c037a75aa8619087d4f42"
+      },
+      "nemotron-labs-unified-asr-0.6b-F16.gguf": {
+        "size": 1255980928,
+        "sha256": "f6db5a525812823401d369654c83d0842527932ee384c24161b8d4ad99c94c8b"
+      },
+      "nemotron-labs-unified-asr-0.6b-Q8_0.gguf": {
+        "size": 740361088,
+        "sha256": "53af479a0b724cf53a4c60931bac1808f5cee6d3c0fe52bbd29a310ad8fd662c"
+      },
+      "nemotron-labs-unified-asr-0.6b-Q6_K.gguf": {
+        "size": 610686848,
+        "sha256": "66a69231e2eb2f420a1749b9eaa52b26bb5376e3fd0c15c00e6508de42df581d"
+      },
+      "nemotron-labs-unified-asr-0.6b-Q5_K_M.gguf": {
+        "size": 549012352,
+        "sha256": "d2c12832ead59a37f4702cc36fdbbc748b44aa7dba6c6fd41899d2675068c409"
+      },
+      "nemotron-labs-unified-asr-0.6b-Q4_K_M.gguf": {
+        "size": 485229440,
+        "sha256": "60135c7fea8cfcce6df60da3edfc2de7cd372238b6dc32f8308d1e1b78eb3e21"
       }
     }
   },

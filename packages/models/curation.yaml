@@ -7,7 +7,7 @@
 
 # The transcribe.cpp release the facts and benchmarks come from. Use the
 # engine version the apps ship: benchmarks can change with engine behaviour.
-transcribeCpp: v0.5.2
+transcribeCpp: v0.6.0
 
 # Where recommendation numbers come from. Accuracy and the default download
 # are always the same quant, so a grade describes the file users get.
@@ -45,6 +45,10 @@ languageDetector:
 # Curated models, keyed by Hugging Face repo name without "-gguf", with
 # their editorial description. Names are in `names` below.
 models:
+  cohere-transcribe-2.0:
+    description: Most accurate multilingual model in 14 languages. Best with a GPU
+  cohere-transcribe-2.0-nano:
+    description: Fast, accurate dictation in 14 languages on any hardware
   parakeet-unified-en-0.6b:
     description: Best all-around choice for English dictation
   nemotron-3.5-asr-streaming-0.6b:
@@ -112,6 +116,8 @@ names:
   nemotron-3.5-asr-streaming-0.6b: Nemotron Streaming 3.5
   canary-180m-flash: Canary 180M Flash
   cohere-transcribe-03-2026: Cohere Transcribe
+  cohere-transcribe-2.0: Cohere Transcribe 2
+  cohere-transcribe-2.0-nano: Cohere Transcribe 2 Nano
   whisper-medium: Whisper Medium
   Voxtral-Mini-4B-Realtime-2602: Voxtral Mini 4B Realtime
   parakeet-ultra: Parakeet Ultra
@@ -142,6 +148,8 @@ names:
   diar_streaming_sortformer_4spk-v2.1: Streaming Sortformer 4-Speaker v2.1
   gigaam-v3-ctc: GigaAM v3 CTC
   gigaam-v3-rnnt: GigaAM v3 RNN-T
+  gigaam-v4-e2e-rnnt: GigaAM v4 E2E-RNN-T
+  gigaam-multilingual-v2-e2e-rnnt: GigaAM Multilingual v2 E2E-RNN-T
   granite-4.0-1b-speech: Granite Speech 4.0 1B
   granite-speech-4.1-2b-nar: Granite Speech 4.1 2B NAR
   granite-speech-4.1-2b-plus: Granite Speech 4.1 2B Plus
@@ -166,6 +174,8 @@ names:
   moonshine-tiny-zh: Moonshine Tiny Chinese
   MOSS-Transcribe-Diarize: MOSS Transcribe Diarize
   nemotron-speech-streaming-en-0.6b: Nemotron Speech Streaming English 0.6B
+  nemotron-labs-unified-asr-0.6b: Nemotron Labs Unified ASR 0.6B
+  Nemotron-3-Diarization: Nemotron 3 Diarization
   orukeet: Orukeet
   parakeet-ctc-0.6b: Parakeet CTC 0.6B
   parakeet-ctc-1.1b: Parakeet CTC 1.1B
